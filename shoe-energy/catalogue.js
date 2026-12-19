@@ -6,7 +6,7 @@
   if (!p || p.metadata?.schema_version !== 2 || p.metadata.snapshot !== data.snapshot ||
       !Array.isArray(p.records) || !Array.isArray(data.shoes) || p.metadata.review_rows !== p.records.length ||
       p.metadata.model_count !== data.shoes.length || !p.models) return;
-  const keys = new Set(), byLab = {rtings:[], runrepeat:[]};
+  const keys = new Set(), byLab = {runrepeat:[]};
   for (const row of p.records) {
     if (!Array.isArray(row) || row.length !== 12 || !row[11] ||
         !Object.hasOwn(byLab,row[0]) || typeof row[2] !== 'string' ||

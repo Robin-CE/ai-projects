@@ -1,8 +1,9 @@
 # Shoe Energy Lab
 
+- The active site uses RunRepeat measurements, with separately attributed manufacturer evidence where available.
 - [Model rankings](https://robin-ce.github.io/ai-projects/shoe-energy/) count model records. Road and all eligibility levels are selected initially. Ranked means the chosen metric exists, found includes unranked matches, and shown counts rendered cards. Show more loads the next batch without changing rank.
-- [Full catalogue](https://robin-ce.github.io/ai-projects/shoe-energy/catalogue.html) counts source reviews, including those without usable energy return. [All-shoes ER ranking](https://robin-ce.github.io/ai-projects/shoe-energy/catalogue.html?view=ranking) ranks measured zones per lab. A review URL is not proof that all measurements came from that review.
-- Both views filter on the displayed one-decimal ER percentage, inclusively. Raw measurements are retained for ratios. Missing and disputed measurements are not zero. Combined requires matched zones and laboratory-specific weights, is NOT_HARMONIZED and is not a measured physical quantity.
+- [Full catalogue](https://robin-ce.github.io/ai-projects/shoe-energy/catalogue.html) counts RunRepeat reviews, including those without usable energy return. [All-shoes ER ranking](https://robin-ce.github.io/ai-projects/shoe-energy/catalogue.html?view=ranking) ranks measured zones from RunRepeat. A review URL is not proof that all measurements came from that review.
+- Both views filter on the displayed one-decimal ER percentage, inclusively. Raw measurements are retained for ratios. Missing and disputed measurements are not zero.
 - Primary review ER only checks direct evidence for the selected zone, not physical specimen identity. Carbon is a material, not proof of plate shape. Unreported, conflicting and explicitly absent plate data are separate cases.
 - Copy filtered link saves the chosen filters/view (and comparison choices on the model page) in a URL, not a frozen dataset. The page shows the current published snapshot date, not the last scheduler run. Use the Method view for dynamic counts.
 - Test from this directory on a local HTTP server. Run the LinkeDOM smoke test as documented in `tests/ui-regression.mjs`, then run each Python test in `tests/` with the server base URL and `SHOE_CHROME` pointing to Chromium.
@@ -31,7 +32,7 @@ Missing values remain unavailable rather than zero. Branded foam names are not p
 
 The Rankings page now provides Road, Trail and All terrain views. Trail mode uses RunRepeat and includes ER/g, energy return, weight, stack, lug depth, forefoot traction and heel shock-absorption rankings. Shoe details expose the original review, method version, audit state, stack, foam evidence and trail-specific measurements.
 
-RTINGS and RunRepeat remain separate laboratory sources. Combined ER/g is an explicitly `NOT_HARMONIZED` arithmetic mean of the two independently calculated source-specific ratios and is unavailable for trail-only records.
+All rankings and comparisons use RunRepeat only. Record each percentage beside the weight from the same source.
 
 ### Version and update discipline
 

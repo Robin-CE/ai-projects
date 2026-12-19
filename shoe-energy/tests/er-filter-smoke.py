@@ -39,7 +39,7 @@ with sync_playwright() as p:
         range_('75','80')
         assert page.locator('#advanced-filter-count').inner_text()=='1 active'
         assert 'ER 75–80%' in page.locator('#active-filter-summary').inner_text()
-        assert 'nike-vomero-premium' in ids()
+        assert 'nike-vomero-premium' not in ids()
         def check(labs,zone,lo,hi,terrain='road'):
             want=page.evaluate('''([labs,z,lo,hi,t])=>window.SHOE_DATA.shoes.filter(s=>
                 (s.terrain||'road')===t && labs.every(k=>{
@@ -50,9 +50,8 @@ with sync_playwright() as p:
                       (labs.length===1 || (m.weight>0 && Number.isFinite(m[z+'_ratio'])));
                 })).map(s=>s.slug)''',[labs,zone,lo,hi,terrain])
             assert want and ids()==set(want),(labs,zone,len(ids()),len(want))
-        check(['rtings'],'forefoot',75,80)
-        choose('lab','runrepeat')
-        assert 'nike-vomero-premium' not in ids()
+        check(['runrepeat'],'forefoot',75,80)
+        assert not page.locator('[data-lab]').count()
         range_('64.4','64.4')
         assert 'nike-vomero-premium' in ids()
         choose('zone','heel')
@@ -60,10 +59,9 @@ with sync_playwright() as p:
         range_('','64')
         check(['runrepeat'],'heel',0,64)
         assert 'nike-vomero-premium' in ids()
-        choose('lab','combined')
         range_('65','85')
-        check(['rtings','runrepeat'],'heel',65,85)
-        assert 'both labs must match' in page.locator('#er-source-label').inner_text()
+        check(['runrepeat'],'heel',65,85)
+        assert 'RunRepeat' in page.locator('#er-source-label').inner_text()
         assert 'nike-vomero-premium' not in ids()
         fill('weight-max','0')
         assert not ids()
@@ -81,7 +79,7 @@ with sync_playwright() as p:
         lay()
         range_('70','80')
         def catalogue(zone, lo, hi):
-            records=page.evaluate('''([z,lo,hi])=>['runrepeat','rtings'].map(k=>window.CATALOGUE.records.filter(x=>
+            records=page.evaluate('''([z,lo,hi])=>['runrepeat'].map(k=>window.CATALOGUE.records.filter(x=>
                 x[0]===k && Number.isFinite(x[z]) && Number(x[z].toFixed(1))>=lo && Number(x[z].toFixed(1))<=hi).length)''',[zone,lo,hi])
             headings=page.locator('#rows h2').all_inner_texts()
             assert [int(t.rsplit(' · ',1)[1]) for t in headings]==[n for n in records if n]
@@ -94,12 +92,12 @@ with sync_playwright() as p:
         assert 'source reviews' in page.locator('#shown').inner_text()
         page.locator('#er-clear').click()
         assert str(page.evaluate('window.CATALOGUE.records.length'))+" source reviews" in page.locator('#shown').inner_text()
-        page.locator('#lab').select_option('runrepeat')
+        assert not page.locator('#lab').count()
         fill('q','Ultraboost Light')
         page.locator('#rank').click()
         page.locator('#zone').select_option('6')
         range_('0','100')
         assert page.locator('.entry').count()==0
         assert not errors,errors
-        print(f'PASS {width}x{height}: both rankings, decimals, zone, lab, combined, missing data, invalid range, reset and layout')
+        print(f'PASS {width}x{height}: both rankings, decimals, zone, RunRepeat only, missing data, invalid range, reset and layout')
         page.close()

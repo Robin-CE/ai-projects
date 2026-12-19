@@ -28,12 +28,12 @@ with sync_playwright() as pw:
             expect(loc('.lab-fields')).to_be_visible()
             assert page.evaluate('document.querySelector("#dialog").scrollWidth <= document.querySelector("#dialog").clientWidth+1')
             return loc('.lab-fields').inner_text()
-        visit('lab=runrepeat&q=Vomero+Plus')
-        expect(loc('.shoe-bottom .pill')).to_have_text(['No plate','Foam: TPE (broad family)'])
+        visit('q=Vomero+Plus')
+        expect(loc('.shoe-bottom .pill')).to_have_text(['Plate unreported','Foam: TPE (broad family)'])
         text=detail('nike-vomero-plus')
         expect(loc('#dialog')).to_contain_text('ZoomX')
         assert 'RunRepeat · forefoot: Same review only · heel: Pairing unknown' in text
-        assert 'RTINGS · forefoot: Pairing unknown' in text
+        assert text.count('· forefoot:')==1
         assert text.count('Not reported')>=3
         page.keyboard.press('Escape')
         loc('#more-filters summary').click()
@@ -48,22 +48,25 @@ with sync_playwright() as pw:
         pairing.select_option('unknown')
         expect(loc('.shoe')).to_have_count(1)
         loc('[data-zone=forefoot]').click()
-        loc('[data-lab=combined]').click()
+        assert not loc('[data-lab]').count()
+        expect(loc('.shoe')).to_have_count(0)
+        pairing.select_option('same_review_only')
         expect(loc('.shoe')).to_have_count(1)
         pairing.select_option('same_specimen')
         expect(loc('#shoe-list .empty')).to_contain_text('A review alone is not proof')
         loc('#reset').click()
         expect(pairing).to_have_value('all')
         assert 'pairing=' not in page.url
-        visit('q=Streakfly+2')
-        expect(loc('.shoe-bottom')).to_contain_text('Carbon Fiber')
+        visit('q=Aero+Elite')
+        expect(loc('.shoe-bottom')).to_contain_text('Carbon fiber-reinforced nylon')
         loc('[data-add]').click()
         loc('[data-page=compare]').click()
-        expect(loc('.comparison-card .shoe-bottom')).to_contain_text('Carbon Fiber')
+        expect(loc('.comparison-card .shoe-bottom')).to_contain_text('Carbon fiber-reinforced nylon')
         visit('q=Arahi+9')
-        expect(loc('.shoe-bottom')).to_contain_text('Plate unreported')
+        if loc('.shoe-bottom').count():
+            expect(loc('.shoe-bottom')).to_contain_text('Plate unreported')
         visit('q=Adios+Pro+4')
-        expect(loc('.shoe-bottom')).to_contain_text('Carbon Fiber Rods')
+        expect(loc('.shoe-bottom')).to_contain_text('Plate unreported')
         visit('terrain=trail&q=Tecton+X+4')
         expect(loc('.shoe-bottom')).to_contain_text('Plate conflict')
         expect(loc('.shoe-bottom')).to_contain_text('Foam: PEBA')
@@ -120,7 +123,7 @@ with sync_playwright() as pw:
             for token in ['heel · room 23 °C: 71.1% → -5 °C: 66.4% · -4.7 pp','forefoot · angle 17° · apex 59%','heel · radius 95 mm · area 25 cm²','stiffness 2.5 N/mm','stiffness 0.07 N·m/°','force 12 N','bending ER 54.3%','0 (coefficient) · stone · dry','Later review v2.6 reports wet concrete for this score; original conditions not confirmed','<b>fake</b>']:
                 assert token in text,token
             assert not loc('.lab-fields a[href^="javascript:"]').count()
-            visit('lab=combined&q=Vomero+Plus')
+            visit('q=Vomero+Plus')
             page.evaluate("""()=>{for(const l of Object.values(window.SHOE_DATA.lab_extensions.models['nike-vomero-plus']))l.pairing.forefoot='same_specimen'}""")
             loc('#more-filters summary').click()
             pairing.select_option('same_specimen')

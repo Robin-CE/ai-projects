@@ -14,27 +14,27 @@ section{background:var(--card);padding:10px 12px;border:1px solid var(--line);bo
 #copy-link{min-height:44px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:inherit;cursor:pointer}
 </style></head>
 <body><main><a href="./">‹ Filtered rankings</a><h1>All reviewed shoes</h1>
-<p id="snapshot"></p><p id="totals" title="Counts reviews, not unique models. Each laboratory contributes a separate review.">Loading review inventory…</p>
-<p>The same model can appear under both publishers. Their tests are ranked separately. A dash means no usable value was found; it is never counted as zero.</p>
+<p id="snapshot"></p><p id="totals" title="Counts RunRepeat reviews, not unique models.">Loading review inventory…</p>
+<p>RunRepeat reviews and model variants are listed separately where applicable. A dash means no usable value was found; it is never counted as zero.</p>
 <div class="controls" aria-label="View"><button id="all" aria-pressed="true" type="button">Full catalogue</button><button id="rank" aria-pressed="false" type="button">All-shoes ER ranking</button></div>
-<div class="controls"><label class="search">Search shoes <input id="q" type="search" placeholder="e.g. Hyperboost Run"></label><label>Lab<select id="lab"><option value="">Both labs</option><option value="runrepeat">RunRepeat</option><option value="rtings">RTINGS</option></select></label><label id="zone-label">ER zone<select id="zone"><option value="6">Forefoot ER</option><option value="7">Heel ER</option></select></label></div>
+<div class="controls"><label class="search">Search shoes <input id="q" type="search" placeholder="e.g. Hyperboost Run"></label><label id="zone-label">ER zone<select id="zone"><option value="6">Forefoot ER</option><option value="7">Heel ER</option></select></label></div>
 <div class="controls"><label class="input-title" for="evidence">Evidence
 <select id="evidence" aria-describedby="evidence-note"><option value="all">All evidence</option><option value="primary">Primary review ER only</option></select>
-</label><button id="reset-all" type="button">Reset filters</button></div><p id="evidence-note" class="meta">Primary review ER only requires a direct review measurement in the selected zone. It excludes mirror and table-only readings. It does not certify the physical specimen.</p><div class="controls" aria-label="Energy return range">
+</label><button id="reset-all" type="button">Reset filters</button></div><p id="evidence-note" class="meta">Primary review ER only requires a direct review measurement in the selected zone. It excludes mirror-only readings. It does not certify the physical specimen.</p><div class="controls" aria-label="Energy return range">
 <label>Minimum ER (%) <input id="er-min" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="Min %" aria-describedby="er-note"></label>
 <label>Maximum ER (%) <input id="er-max" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="Max %" aria-describedby="er-note"></label>
 <button id="er-clear" type="button" disabled>Clear ER</button>
 </div>
-<p id="er-note" class="meta">Inclusive limits use displayed ER % (one decimal). Each lab is filtered separately.</p>
+<p id="er-note" class="meta">Inclusive limits use displayed ER % (one decimal).</p>
 <p id="er-error" class="meta" role="status" hidden></p>
 <div class="share-controls">
 <button type="button" id="copy-link">Copy filtered link</button>
 <span id="copy-feedback" role="status"></span>
 <input id="manual-link" aria-label="Filtered link" type="text" readonly hidden>
 </div><p id="shown" class="meta" aria-live="polite"></p><div id="rows"></div><button id="load" type="button" hidden>Show more</button>
-<p class="meta">Catalogue evidence can be an original review, a publisher comparison table, or an exact source already present in the database. The site’s eligibility filters still apply in <a href="./">Filtered rankings</a>.</p>
+<p class="meta">Catalogue evidence can be an original review or an exact previously recorded source. The site’s eligibility filters still apply in <a href="./">Filtered rankings</a>.</p>
 <noscript><p>This catalogue needs JavaScript to display shoe rows.</p></noscript>
-</main><script src="data.js?v=2-labs"></script><script src="catalogue.js?v=2"></script><script src="view-tools.js?v=2"></script><script>
+</main><script src="data.js?v=runrepeat-1"></script><script src="catalogue.js?v=runrepeat-1"></script><script src="view-tools.js?v=2"></script><script>
 "use strict";
 const by=x=>document.getElementById(x), data=window.CATALOGUE;
 if(data?.metadata?.schema_version!==2||window.SHOE_DATA?.current_projection?.records!==data.records||!window.ShoeView) {
@@ -45,11 +45,11 @@ else {
 const {visibleER,evidenceLabel,primary,persist,bindCopy,ratioDescription}=window.ShoeView;
 const built=new Date(window.SHOE_DATA?.built_utc);
 if(Number.isFinite(built.valueOf()))by("snapshot").textContent="Snapshot · "+new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(built);
-const labels={runrepeat:"RunRepeat",rtings:"RTINGS"}, evidence={published_primary_review:"Original review in current snapshot",original_review:"Original RunRepeat review",official_index_and_uploaded_comparison_table:"RTINGS comparison table snapshot",official_index_only:"RTINGS review index",public_original_review:"Original RTINGS review",existing_exact_url_lab_series:"Existing exact-link RTINGS series"};
+const labels={runrepeat:"RunRepeat"}, evidence={published_primary_review:"Original review in current snapshot",original_review:"Original RunRepeat review"};
 const terrain={road:"Road",trail:"Trail"};
 let ranking=new URLSearchParams(location.search).get("view")==="ranking", limit=60;
 const query=new URLSearchParams(location.search);
-const fields=["lab","zone","q","er-min","er-max","evidence"];
+const fields=["zone","q","er-min","er-max","evidence"];
 by("evidence").disabled=!data.records.some(x=>x[11]?.verified_zones);
 if(by("evidence").disabled)by("evidence-note").textContent="Evidence filter unavailable for this snapshot.";
 const defaults=Object.fromEntries(fields.map(id=>[id,by(id).value]));
@@ -65,14 +65,14 @@ function saveFilters(){
 }
 bindCopy(saveFilters);
 const c=data.metadata.source_counts;
-by("totals").textContent=c.runrepeat+" RunRepeat reviews · "+c.rtings+" RTINGS reviews · "+data.metadata.review_rows.toLocaleString("en-US")+" source records";
+by("totals").textContent=c.runrepeat.toLocaleString("en-US")+" RunRepeat reviews";
 const add=(el,tag,t,cl)=>{const n=document.createElement(tag);if(t!==null)n.textContent=t;if(cl)n.className=cl;el.append(n);return n};
 const pct=x=>typeof x==="number"?x.toFixed(1)+"%":"—";
-const safe=(u,lab)=>{try {const a=new URL(u);return a.protocol==="https:"&&({rtings:"www.rtings.com",runrepeat:"runrepeat.com"}[lab]===a.hostname)?a.href:null}catch{return null}};
+const safe=(u,lab)=>{try {const a=new URL(u);return a.protocol==="https:"&&lab==="runrepeat"&&a.hostname==="runrepeat.com"&&!a.username&&!a.password&&!a.port?a.href:null}catch{return null}};
 function render(){
  saveFilters();
  by("all").setAttribute("aria-pressed",String(!ranking));by("rank").setAttribute("aria-pressed",String(ranking));
- const lab=by("lab").value,z=Number(by("zone").value),q=by("q").value.trim().toLowerCase();
+ const z=Number(by("zone").value),q=by("q").value.trim().toLowerCase();
  const min=by("er-min"),max=by("er-max"), lo=min.value===""?null:min.valueAsNumber,hi=max.value===""?null:max.valueAsNumber;
  const active=lo!==null||hi!==null, invalid=min.validity?.valid===false||max.validity?.valid===false;
  const err=invalid?"Enter an energy return from 0 to 100%.":lo!==null&&hi!==null&&lo>hi?"Minimum energy return cannot exceed maximum.":"";
@@ -82,7 +82,7 @@ function render(){
  const hasER=x=>Number.isFinite(x[z]);
  const matches=x=>!err&&(by("evidence").value!=="primary"||(hasER(x)&&primary(x[11],z===6?"forefoot":"heel")))&&
    ((!ranking&&!active)||hasER(x))&&(!active||((lo===null||visibleER(x[z])>=lo)&&(hi===null||visibleER(x[z])<=hi)));
- const lists=(lab?[lab]:["runrepeat","rtings"]).map(k=>[k,data.records.filter(x=>x[0]===k&&x[1].toLowerCase().includes(q)&&matches(x))]);
+ const lists=["runrepeat"].map(k=>[k,data.records.filter(x=>x[0]===k&&x[1].toLowerCase().includes(q)&&matches(x))]);
  by("rows").replaceChildren();let total=0,displayed=0;
  for(const [k,list] of lists){total+=list.length;if(!list.length)continue;if(ranking)list.sort((a,b)=>b[z]-a[z]||a[1].localeCompare(b[1]));
   const el=add(by("rows"),"section",null);add(el,"h2",labels[k]+" · "+list.length);
@@ -129,7 +129,7 @@ function render(){
 function reset(){limit=60;render()}
 by("all").onclick=()=>{ranking=false;reset()};by("rank").onclick=()=>{ranking=true;reset()};
 by("reset-all").onclick=()=>{for(const id of fields)by(id).value=defaults[id];reset()};
-for(const id of ["lab","zone","evidence"])by(id).onchange=reset;for(const id of ["q","er-min","er-max"])by(id).oninput=reset;
+for(const id of ["zone","evidence"])by(id).onchange=reset;for(const id of ["q","er-min","er-max"])by(id).oninput=reset;
 by("er-clear").onclick=()=>{by("er-min").value="";by("er-max").value="";reset();by("er-min").focus()};
 by("load").onclick=()=>{
  const previous=new Set([...by("rows").querySelectorAll("a")].map(a=>a.href));

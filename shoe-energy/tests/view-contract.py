@@ -59,38 +59,32 @@ with sync_playwright() as pw:
         count(120)
         assert page.evaluate("document.activeElement===document.querySelectorAll('[data-open]')[60]")
         loc('#more-filters summary').click()
-        search('Streakfly 2')
+        search('Adistar BYD')
         select('plate-select','carbon')
         count(1)
-        expect(loc('.shoe')).to_contain_text('Carbon Fiber')
+        expect(loc('.shoe')).to_contain_text('carbon')
         select('plate-select','other')
         count(0)
-        select('plate-select','none')
-        search('Adizero Pacer')
-        count(1)
-        select('plate-select','unknown')
-        count(0)
-        search('Arahi 9')
-        count(1)
-        select('plate-select','carbon')
-        search('Aero Elite')
-        count(1)
+        search('EVO SL 2')
+        select('structure-select','shank')
+        expect(loc('.shoe')).to_contain_text('Plastic Shank')
         select('structure-select','rods')
         count(0)
+        select('plate-select','unknown')
+        select('structure-select','unknown')
         search('Adios Pro 4')
-        loc('[data-lab=runrepeat]').click()
         for id_ in ['er-min','er-max']:
             loc('#'+id_).fill('80.3')
         count(1)
-        expect(loc('.shoe')).to_contain_text('Carbon Fiber Rods')
+        expect(loc('.shoe')).to_contain_text('Plate unreported')
         expect(loc('.shoe')).to_contain_text('80.3% ER')
         expect(loc('.shoe')).to_contain_text('Mirror')
-        assert params()['structure']==['rods']
+        assert params()['structure']==['unknown']
         check_copy()
         page.reload()
         count(1)
         check_layout()
-        expect(loc('#structure-select')).to_have_value('rods')
+        expect(loc('#structure-select')).to_have_value('unknown')
         expect(loc('#er-min')).to_have_value('80.3')
         loc('[data-open]').click()
         expect(loc('#close-dialog')).to_be_focused()
@@ -114,15 +108,17 @@ with sync_playwright() as pw:
         loc('#reset').click()
         count(60)
         assert not params()
-        loc('[data-lab=combined]').click()
+        assert not loc('[data-lab]').count()
         select('evidence','primary')
         for z in ['forefoot','heel']:
             loc('[data-zone='+z+']').click()
             wanted = page.evaluate("""zone=>window.SHOE_DATA.shoes.filter(s=>
-              s.terrain==='road'&&['rtings','runrepeat'].every(k=>{
+              s.terrain==='road'&&['runrepeat'].every(k=>{
                 const m=window.SHOE_DATA.current_projection.models[s.slug]?.[k];
-                return m?.verified&&m.verified_zones.includes(zone)&&Number.isFinite(s.labs[k]?.[zone+'_ratio']);
+                return m?.verified&&m.verified_zones.includes(zone)&&Number.isFinite(s.labs[k]?.[zone]);
               })).map(s=>s.slug)""",z)
+            while loc('#load-more').is_visible():
+                loc('#load-more').click()
             got=loc('[data-open]').evaluate_all('els=>els.map(e=>e.dataset.open)')
             assert set(got)==set(wanted),(z,len(got),len(wanted))
         loc('[data-terrain=trail]').click()
@@ -142,7 +138,7 @@ with sync_playwright() as pw:
         check_layout()
         assert loc('#snapshot').inner_text().upper()==snap.upper()
         loc('#q').fill('Adios Pro 4')
-        select('lab','runrepeat')
+        assert not loc('#lab').count()
         for id_ in ['er-min','er-max']:
             loc('#'+id_).fill('80.3')
         expect(loc('.entry')).to_have_count(1)
@@ -168,7 +164,7 @@ with sync_playwright() as pw:
             assert int(loc('#shown').inner_text().split()[0])==want
         loc('#reset-all').click()
         loc('#q').fill('Ultraboost Light')
-        select('lab','runrepeat')
+        assert not loc('#lab').count()
         expect(loc('.entry')).to_have_count(0)
         select('zone','7')
         expect(loc('.entry')).to_have_count(1)

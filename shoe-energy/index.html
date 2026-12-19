@@ -43,8 +43,7 @@
 .controls .section-label{font-size:11px;letter-spacing:.10em;margin-bottom:10px}
 .terrain-switcher{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:18px}
 .terrain-switcher button{min-width:0;min-height:44px;padding-inline:7px;white-space:nowrap;font-size:13px}
-.controls .lab-switcher{margin-bottom:18px}
-.controls .lab-switcher button{min-height:46px;font-size:14px}
+
 .rank-modes{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:end}
 .mode-field{min-width:0}
 .input-title{display:block;font-size:12px;font-weight:750;color:#4c5c68;line-height:1.4}
@@ -128,18 +127,7 @@
 @media(min-width:1000px){.desktop-grid{grid-template-columns:295px minmax(0,1fr)}.shoe-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){.rank-modes{grid-template-columns:1fr}.purpose-grid{gap:7px}.purpose-option{padding:9px 6px;font-size:11.5px}}
 
-/* Mobile lab selector: three equal accessible touch targets; no horizontal scrolling. */
-.controls .switcher.lab-switcher{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
-.lab-switcher button{min-width:0;padding-inline:5px;white-space:nowrap;font-size:13px!important}
-.combined-lab-note{font-size:11px;line-height:1.55;color:#4a5261;background:#f2f5f0;border-left:3px solid #88a94f;padding:10px 12px;margin:-5px 0 16px;border-radius:0 8px 8px 0}
-.combined-lab-note b{color:#343e30}
-.combined-lab-note[hidden]{display:none!important}
 .comp-source-breakdown{font-size:12px;line-height:1.5;color:#4d5967;margin:7px 0}
-.combined-tag{display:inline-block;font-size:10px;letter-spacing:.015em;background:#f6f2df;color:#65562b;border:1px solid #e9ddae;padding:4px 7px;border-radius:6px;font-weight:700}
-.combined-summary{margin-top:11px;padding:12px;border:1px solid #e3e5ce;background:#f9faf1;border-radius:10px}
-.combined-summary .big{font-weight:800;font-size:23px;letter-spacing:-.03em}
-.combined-summary dl{margin:10px 0 0}
-@media(max-width:380px){.lab-switcher button{font-size:12px!important;padding-inline:3px}}
 
 .purpose-help{font-size:11px;line-height:1.45;color:var(--muted);margin:11px 0 0}
 .scope-note{font-size:.84rem;line-height:1.45;margin:12px auto;padding:0 20px;max-width:1100px;color:var(--muted)}
@@ -164,8 +152,8 @@
 </head>
 <body>
 <p id="load-error" class="scope-note" role="alert" hidden></p>
-<div class="hero"><div class="hero-wrap"><div class="topline"><div class="mark"><div class="logo" aria-hidden="true">↗</div> SHOE ENERGY LAB</div><div class="version" id="snapshot-badge">Loading snapshot…</div></div><h1>Find the energy.<br>Mind the weight.</h1><p>Road and trail shoes. RTINGS and RunRepeat measured separately. Optional combined ratio is <b>NOT_HARMONIZED</b>.</p><p style="display:flex;gap:16px;flex-wrap:wrap"><a id="open-full-catalogue" href="catalogue.html" style="color:#eaf7d7">Full catalogue</a><a href="catalogue.html?view=ranking" style="color:#eaf7d7">All-shoes ER ranking</a></p><div class="hero-stats"><span class="hero-stat"><b id="n-both" title="Source reviews across both labs. A shoe reviewed by two labs counts twice.">—</b><span id="n-both-label">source reviews</span></span><span class="hero-stat"><b id="n-rt" title="RTINGS reviews with usable forefoot ER, whether or not a model ratio is available.">—</b><span id="n-rt-label">RTINGS forefoot ER</span></span><span class="hero-stat"><b id="n-rr" title="RunRepeat reviews with usable forefoot ER, whether or not a model ratio is available.">—</b><span id="n-rr-label">RunRepeat forefoot ER</span></span><span class="hero-stat"><b id="n-shoes" title="Distinct model records before filters. Not all have a result in every source.">—</b>model records</span></div></div></div>
-<p class="scope-note"><span id="scope-counts"></span> Model rankings default to road shoes and RTINGS. A model may lack a score in the chosen zone.</p>
+<div class="hero"><div class="hero-wrap"><div class="topline"><div class="mark"><div class="logo" aria-hidden="true">↗</div> SHOE ENERGY LAB</div><div class="version" id="snapshot-badge">Loading snapshot…</div></div><h1>Find the energy.<br>Mind the weight.</h1><p>Road and trail shoes. Energy return and lab measurements from RunRepeat.</p><p style="display:flex;gap:16px;flex-wrap:wrap"><a id="open-full-catalogue" href="catalogue.html" style="color:#eaf7d7">Full catalogue</a><a href="catalogue.html?view=ranking" style="color:#eaf7d7">All-shoes ER ranking</a></p><div class="hero-stats"><span class="hero-stat"><b id="n-both" title="RunRepeat review records.">—</b><span id="n-both-label">source reviews</span></span><span class="hero-stat"><b id="n-rr" title="RunRepeat reviews with usable forefoot ER, whether or not a model ratio is available.">—</b><span id="n-rr-label">RunRepeat forefoot ER</span></span><span class="hero-stat"><b id="n-shoes" title="Distinct model records before filters. Not all have a measured result.">—</b>model records</span></div></div></div>
+<p class="scope-note"><span id="scope-counts"></span> Model rankings default to road shoes. A model may lack a score in the chosen zone.</p>
 <nav class="bottomnav" aria-label="Main navigation"><button data-page="ranking" class="active"><span class="navicon">▤</span>Rankings</button><button data-page="compare"><span class="navicon">▥</span>Compare <span class="count" id="selected-count">0</span></button><button data-page="about"><span class="navicon">ⓘ</span>Method</button></nav>
 <main class="shell">
 <div class="page active" id="ranking-page"><div class="desktop-grid"><aside class="controls" aria-label="Ranking and shoe filters" data-ui-version="3.13">
@@ -176,13 +164,6 @@
       <button type="button" data-terrain="trail" aria-pressed="false">Trail</button>
       <button type="button" data-terrain="all" aria-pressed="false">All terrain</button>
     </div>
-    <div class="section-label">LABORATORY</div>
-    <div class="switcher lab-switcher" id="lab-switch" role="group" aria-label="Laboratory">
-      <button type="button" data-lab="rtings" aria-pressed="true">RTINGS</button>
-      <button type="button" data-lab="runrepeat" aria-pressed="false">RunRepeat</button>
-      <button type="button" data-lab="combined" aria-pressed="false">Combined</button>
-    </div>
-    <p id="combined-lab-note" class="combined-lab-note" hidden><b>NOT_HARMONIZED</b> · Mean of RTINGS ER/g and RunRepeat ER/g. Both labs required; no ER% or weight averaging.</p>
     <div class="rank-modes">
       <div class="mode-field">
         <div class="input-title" id="test-zone-title">Test zone</div>
@@ -240,7 +221,7 @@
     <summary><span class="summary-left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg><strong>More filters</strong><span class="active-badge" id="advanced-filter-count" hidden>0 active</span></span><svg aria-hidden="true" class="chevron" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="advanced-body"><label class="input-title" for="evidence">Evidence
 <select id="evidence" aria-describedby="evidence-note"><option value="all">All evidence</option><option value="primary">Primary review ER only</option></select>
-</label><p id="evidence-note" class="fineprint">Primary review ER only requires a direct review measurement in the selected zone, in both labs for Combined. It excludes mirror and table-only readings. It does not certify the physical specimen.</p>
+</label><p id="evidence-note" class="fineprint">Primary review ER only requires a direct review measurement in the selected zone. It excludes mirror-only readings. It does not certify the physical specimen.</p>
 <label class="input-title" for="pairing-select">ER/g specimen match
 <select id="pairing-select" aria-describedby="pairing-note">
   <option value="all">All shoes</option>
@@ -248,7 +229,7 @@
   <option value="same_review_only">Same review only</option>
   <option value="unknown">Unknown pairing with ER/g</option>
 </select></label>
-<p id="pairing-note" class="fineprint">Matches weight to ER for the selected zone. A review alone does not prove the same shoe was tested. Combined shows the weaker of the two lab matches. All shoes also includes unavailable ratios.</p>
+<p id="pairing-note" class="fineprint">Matches weight to ER for the selected zone. A review alone does not prove the same shoe was tested. All shoes also includes unavailable ratios.</p>
       <div class="advanced-two">
         <label class="input-title" for="brand-select">Brand
           <select id="brand-select"><option value="all">All brands</option></select>
@@ -261,7 +242,7 @@
         <select id="structure-select"><option value="all">All forms</option><option value="plate">Explicit plate</option><option value="rods">Rods</option><option value="shank">Shank</option><option value="none">None</option><option value="unknown">Unspecified</option><option value="conflict">Conflicting</option></select>
       </label>
       <p class="fineprint">Carbon includes rods and reinforced nylon. Material alone does not establish shape. Unreported is not “None”.</p>
-      <div class="advanced-group"><div class="advanced-heading"><strong>Energy return</strong><span id="er-source-label">Forefoot · RTINGS</span></div>
+      <div class="advanced-group"><div class="advanced-heading"><strong>Energy return</strong><span id="er-source-label">Forefoot · RunRepeat</span></div>
         <div class="minmax advanced-range">
           <label>Min <input id="er-min" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="Min %" aria-label="Minimum energy return (%)" aria-describedby="er-source-label er-note"></label>
           <label>Max <input id="er-max" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="Max %" aria-label="Maximum energy return (%)" aria-describedby="er-source-label er-note"></label>
@@ -288,22 +269,20 @@
     <summary><span class="summary-left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg><strong>Data &amp; methodology</strong></span><svg aria-hidden="true" class="chevron" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="notes-body">
       <details class="note-entry"><summary>About eligibility</summary><p>Eligible means a measured heel stack of at least 30 mm and source evidence for a substantive non-EVA midsole foam layer. A named foam or plate alone does not establish chemistry. Shoes below 30 mm, without stack data, with an EVA-only midsole, or with unresolved foam remain accessible under All shoes. A missing energy-return result is not ranked for that lab or zone.</p></details>
-      <details class="note-entry"><summary>About combined results</summary><p>Combined forefoot or heel ER/g is the arithmetic mean of the two individually computed lab ratios: (RTINGS ER% ÷ RTINGS weight + RunRepeat ER% ÷ RunRepeat weight) ÷ 2. Shoes must have matching-zone energy return and whole-shoe weight from BOTH sources. It is a custom comparison marked <strong>NOT_HARMONIZED</strong>, not a physical calibration or an improvement estimate. No means of laboratory weights or raw energy-return percentages are calculated.</p></details>
-      <details class="note-entry"><summary>About RTINGS data</summary><p>Some measurements come from a user-provided comparison-table snapshot. Individual review dates and revisions have not been verified for every observation. RTINGS and RunRepeat measurements are not harmonized.</p></details>
-      <details class="note-entry"><summary>About stack data</summary><p>Heel stack uses RTINGS measurements where available, otherwise provisional RunRepeat-derived values. Check the shoe detail for each stack source, including original reviews and mirrors. Heel-to-toe drop is not forefoot stack height.</p></details>
-      <p class="method-endnote"><strong>ER/g</strong> = each lab’s ER (%) ÷ its own weight (g). Combined shows the mean of those two ratios only, flagged <b>NOT_HARMONIZED</b>. <a id="read-method" href="#about">Full methodology</a></p>
+      <details class="note-entry"><summary>About stack data</summary><p>Stack heights come from recorded RunRepeat measurements where available. Check the shoe detail for each stack source, including original reviews and mirrors. Heel-to-toe drop is not forefoot stack height.</p></details>
+      <p class="method-endnote"><strong>ER/g</strong> = RunRepeat ER (%) ÷ the recorded RunRepeat shoe weight (g). <a id="read-method" href="#about">Full methodology</a></p>
     </div>
   </details>
-</aside><section class="results-panel"><div class="filter-status" role="status" aria-live="polite" aria-atomic="true"><span class="status-eyebrow">Active filters</span><span id="active-filter-summary">Road · RTINGS · Forefoot · All shoes · All purposes</span></div><div class="share-controls">
+</aside><section class="results-panel"><div class="filter-status" role="status" aria-live="polite" aria-atomic="true"><span class="status-eyebrow">Active filters</span><span id="active-filter-summary">Road · RunRepeat · Forefoot · All shoes · All purposes</span></div><div class="share-controls">
 <button type="button" id="copy-link">Copy filtered link</button>
 <span id="copy-feedback" role="status"></span>
 <input id="manual-link" aria-label="Filtered link" type="text" readonly hidden>
-</div><div class="results-head"><h2>Rankings</h2><div class="results-meta"><span id="result-count" title="Ranked: models with the selected metric. Found: all filter matches. Shown: loaded cards." role="status">—</span> · <span id="rank-desc">RTINGS forefoot</span></div></div><div class="shoe-list" id="shoe-list"></div>
+</div><div class="results-head"><h2>Rankings</h2><div class="results-meta"><span id="result-count" title="Ranked: models with the selected metric. Found: all filter matches. Shown: loaded cards." role="status">—</span> · <span id="rank-desc">RunRepeat forefoot</span></div></div><div class="shoe-list" id="shoe-list"></div>
 <button type="button" id="load-more" aria-controls="shoe-list" hidden>Show more models</button></section></div></div>
-<div class="page" id="compare-page"><div class="section-title"><h2>Compare shoes</h2><span>Up to 3 models</span></div><p class="smallmuted">Add shoes from Rankings. This page displays each selected shoe using the current laboratory and zone.</p><div id="compare-list" class="compare-grid"></div><div class="note">Cross-laboratory testing is <b>NOT_HARMONIZED</b>. Combined averages only the two source-specific ER-per-gram ratios, not raw ER percentages or weights. Source readings remain distinct.</div></div>
-<div class="page" id="about-page"><div class="section-title"><h2>Methodology</h2></div><div class="subpanel" style="margin-top:0"><h2>What these numbers mean</h2><p><strong>Energy return (%)</strong> is the measured recovery in the laboratory’s compression test. The forefoot and heel are different measurements. <strong>Energy return per gram</strong> divides the selected laboratory’s percentage by the same laboratory’s whole-shoe weight.</p><p>Percentage points per gram is a custom comparative metric, not energy in joules, a standardized efficiency measurement, or a validated predictor of running economy.</p><p><strong>RTINGS and RunRepeat use distinct testing protocols.</strong> They remain distinct in the database. The optional <strong>Combined ER/g</strong> ranking is an unharmonized average of the two separate ratios: <code>(RTINGS ER% / RTINGS g + RunRepeat ER% / RunRepeat g) / 2</code>. A shoe must have valid same-laboratory energy return and weight from BOTH sources; only matched-zone ratios are compared. No mean shoe weight or raw ER percentage is presented as a physical result. This summary has the mandatory <code>NOT_HARMONIZED</code> label.</p></div><div class="subpanel"><h2>Data quality &amp; coverage</h2><p id="coverage-description"></p><p id="coverage-gaps"></p><p><strong>Foam:</strong> Original reviews and manufacturer sources are distinguished. A broad TPE description does not identify a precise polymer. Missing or unknown chemistry remains pending. Branded foam names are not treated as polymer proof, and eligibility remains pending where layer assignment is not supported.</p><p>Missing or disputed observations do not count as zero. Review links identify a shoe; scores can come from a different snapshot. Check the evidence on each lab record. A review-level pairing is not proof of the same physical specimen.</p></div><div class="subpanel"><h2>Road purpose labels and eligibility</h2><p>Purpose and eligibility are separate filters. <strong>Supershoe:</strong> primarily racing. <strong>Supertrainer:</strong> eligible performance-training shoes. <strong>Other daily trainers:</strong> a purpose group, not a foam type. Look in the shoe details for branded materials, chemistry and evidence. Trail is an official terrain category and is not forced into a road-purpose group.</p><p>Open an individual shoe to inspect its source evidence, version and audit flags.</p></div><div class="subpanel"><h2>Data and updates</h2><p>This website is a static, published <strong>snapshot</strong>. New observations require a validated release; edits to the immutable archival parent are prohibited.</p><p id="snapshot-details"></p></div></div>
+<div class="page" id="compare-page"><div class="section-title"><h2>Compare shoes</h2><span>Up to 3 models</span></div><p class="smallmuted">Add shoes from Rankings. This page displays each selected shoe using the selected RunRepeat test zone.</p><div id="compare-list" class="compare-grid"></div></div>
+<div class="page" id="about-page"><div class="section-title"><h2>Methodology</h2></div><div class="subpanel" style="margin-top:0"><h2>What these numbers mean</h2><p><strong>Energy return (%)</strong> is the measured recovery in the laboratory’s compression test. The forefoot and heel are different measurements. <strong>Energy return per gram</strong> divides the selected laboratory’s percentage by the same laboratory’s whole-shoe weight.</p><p>Percentage points per gram is a custom comparative metric, not energy in joules, a standardized efficiency measurement, or a validated predictor of running economy.</p></div><div class="subpanel"><h2>Data quality &amp; coverage</h2><p id="coverage-description"></p><p id="coverage-gaps"></p><p><strong>Foam:</strong> Original reviews and manufacturer sources are distinguished. A broad TPE description does not identify a precise polymer. Missing or unknown chemistry remains pending. Branded foam names are not treated as polymer proof, and eligibility remains pending where layer assignment is not supported.</p><p>Missing or disputed observations do not count as zero. Review links identify a shoe; scores can come from a different snapshot. Check the evidence on each lab record. A review-level pairing is not proof of the same physical specimen.</p></div><div class="subpanel"><h2>Road purpose labels and eligibility</h2><p>Purpose and eligibility are separate filters. <strong>Supershoe:</strong> primarily racing. <strong>Supertrainer:</strong> eligible performance-training shoes. <strong>Other daily trainers:</strong> a purpose group, not a foam type. Look in the shoe details for branded materials, chemistry and evidence. Trail is an official terrain category and is not forced into a road-purpose group.</p><p>Open an individual shoe to inspect its source evidence, version and audit flags.</p></div><div class="subpanel"><h2>Data and updates</h2><p>This website is a static, published <strong>snapshot</strong>. New observations require a validated release; edits to the immutable archival parent are prohibited.</p><p id="snapshot-details"></p></div></div>
 </main><div class="footer">Independent analysis interface · source attribution inside each shoe · no commercial affiliations</div>
 <div class="dialog-backdrop" id="dialog-overlay" role="presentation"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="detail-title" id="dialog"><div class="drag"></div><div class="dialoghead"><div><div class="section-label" id="detail-eyebrow">Shoe details</div><h2 id="detail-title">—</h2></div><button class="close" id="close-dialog" aria-label="Close shoe details">✕</button></div><div id="detail-content"></div></section></div>
-<script src="data.js?v=2-labs"></script>
-<script src="catalogue.js?v=2"></script><script src="view-tools.js?v=2"></script>
-<script src="app.js?v=5497146d1817"></script></body></html>
+<script src="data.js?v=runrepeat-1"></script>
+<script src="catalogue.js?v=runrepeat-1"></script><script src="view-tools.js?v=2"></script>
+<script src="app.js?v=runrepeat-1"></script></body></html>
