@@ -1,10 +1,10 @@
 # AI Projects
 
-Three static sites, hosted together on GitHub Pages:
+Three static sites, hosted together on GitHub Pages. Each has its own folder, and the [start page](https://robin-ce.github.io/ai-projects/) links to all three.
 
 | Project | Live site | Source in this repo |
 | --- | --- | --- |
-| Espresso guide | [Open](https://robin-ce.github.io/ai-projects/) | `index.html` |
+| Espresso guide | [Open](https://robin-ce.github.io/ai-projects/espresso/) | [`espresso/`](espresso/) |
 | Shoe Energy Lab | [Open](https://robin-ce.github.io/ai-projects/shoe-energy/) | [`shoe-energy/`](shoe-energy/) |
 | Vaasa Keskusta beer list | [Open](https://robin-ce.github.io/ai-projects/beer-list/) | [`beer-list/`](beer-list/) |
 

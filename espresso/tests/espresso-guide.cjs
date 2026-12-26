@@ -1,4 +1,4 @@
-// Espresso guide checks. Needs Playwright + Chromium. Run from anywhere: node tests/espresso-guide.cjs
+// Espresso guide checks. Needs Playwright + Chromium. Run from anywhere: node espresso/tests/espresso-guide.cjs
 // Set SHOTS=/some/dir to also save screenshots.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
