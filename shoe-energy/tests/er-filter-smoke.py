@@ -73,7 +73,7 @@ with sync_playwright() as p:
         range_('101','')
         assert not ids() and '0 to 100%' in page.locator('#er-error').inner_text()
         clear()
-        assert initial==ids() and page.locator('#eligibility-select').input_value()=='all'
+        assert initial==ids()
         assert page.locator('#er-min').input_value()==page.locator('#er-max').input_value()==''
         page.goto(url+'/catalogue.html?view=ranking')
         lay()

@@ -1,7 +1,7 @@
 # Shoe Energy Lab
 
 - The active site uses RunRepeat measurements, with separately attributed manufacturer evidence where available.
-- [Model rankings](https://robin-ce.github.io/ai-projects/shoe-energy/) count model records. Road and all eligibility levels are selected initially. Ranked means the chosen metric exists, found includes unranked matches, and shown counts rendered cards. Show more loads the next batch without changing rank.
+- [Model rankings](https://robin-ce.github.io/ai-projects/shoe-energy/) count model records. Road is selected initially. Ranked means the chosen metric exists, found includes unranked matches, and shown counts rendered cards. Show more loads the next batch without changing rank.
 - [Full catalogue](https://robin-ce.github.io/ai-projects/shoe-energy/catalogue.html) counts RunRepeat reviews, including those without usable energy return. [All-shoes ER ranking](https://robin-ce.github.io/ai-projects/shoe-energy/catalogue.html?view=ranking) ranks measured zones from RunRepeat. A review URL is not proof that all measurements came from that review.
 - Both views filter on the displayed one-decimal ER percentage, inclusively. Raw measurements are retained for ratios. Missing and disputed measurements are not zero.
 - Primary review ER only checks direct evidence for the selected zone, not physical specimen identity. Carbon is a material, not proof of plate shape. Unreported, conflicting and explicitly absent plate data are separate cases.
@@ -26,7 +26,7 @@ This release preserves the published v2.5 road dataset and adds a source-audited
 - No heel-traction observations are currently available.
 - Zero exact trail-slug matches in `rocker1904/shoe-lab` at commit `83f9f54aa8d1c86903c2d2fe1a206e101637872b`; no trail value was taken from that mirror.
 
-Missing values remain unavailable rather than zero. Branded foam names are not polymer proof. Chemistry families are recorded only when the original review text explicitly names them, and trail eligibility remains pending until layer assignment is supported.
+Missing values remain unavailable rather than zero. Branded foam names are not polymer proof. Chemistry families are recorded only when the original review text explicitly names them.
 
 ### Interface
 

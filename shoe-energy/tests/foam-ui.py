@@ -11,11 +11,18 @@ with sync_playwright() as pw:
         errors=[]
         page.on('pageerror',lambda e: errors.append(str(e)))
         page.goto(url)
-        category=page.locator('[data-category=eva_other_daily_trainers]')
-        expect(category).to_have_text('Other daily trainers')
-        category.click()
+        count=page.locator('#result-count').inner_text()
+        page.goto(url+'?eligibility=screened_non_eva&category=eva_other_daily_trainers')
+        expect(page.locator('#result-count')).to_have_text(count) # Retired filters in old links are ignored.
+        assert page.locator('[data-category]').evaluate_all('bb=>bb.map(b=>b.dataset.category)')==['all','supershoe','supertrainer']
+        assert 'eligib' not in page.evaluate('document.body.textContent').lower()
+        for purpose in ('supershoe','supertrainer'):
+            page.locator(f'[data-category={purpose}]').click()
+            want=page.evaluate("p=>window.SHOE_DATA.shoes.filter(s=>s.category===p&&s.terrain==='road').length",purpose)
+            assert want and f'{want} found' in page.locator('#result-count').inner_text(),(purpose,want)
         page.locator('#search').fill('Vomero Plus')
-        expect(page.locator('#active-filter-summary')).to_contain_text('Other daily trainers')
+        expect(page.locator('.shoe')).to_have_count(0)
+        page.locator('[data-category=all]').click()
         expect(page.locator('.shoe')).to_have_count(1)
         expect(page.locator('.shoe')).to_contain_text('Other daily trainers')
         page.reload()
@@ -23,6 +30,7 @@ with sync_playwright() as pw:
         page.locator('[data-open=nike-vomero-plus]').click()
         expect(page.locator('#detail-eyebrow')).to_contain_text('Other daily trainers')
         text=page.locator('#detail-content').inner_text()
+        assert 'eligibility:' not in text.lower() and 'eligibility status' not in text.lower()
         assert 'EVA/other' not in text and 'ZoomX' in text and 'Reviewer-reported broad TPE; exact polymer unknown' in text
         expect(page.locator('.foam-row a[href="https://runrepeat.com/nike-vomero-plus"]').first).to_be_visible()
         assert page.locator('.foam-row a').evaluate_all("aa=>aa.every(a=>a.protocol==='https:'&&a.rel.includes('noopener'))")
@@ -49,6 +57,6 @@ with sync_playwright() as pw:
         page.locator('#rank').click()
         expect(row).to_have_count(0)
         assert not errors,errors
-        print(f'PASS {w}x{h}: Other daily trainers filter+reload, ZoomX and TPE distinction, primary source links and dialog fit, separate stack, source-only foam/no ER')
+        print(f'PASS {w}x{h}: purpose filter, retired links, ZoomX and TPE distinction, primary source links and dialog fit, separate stack, source-only foam/no ER')
         page.close()
     browser.close()
