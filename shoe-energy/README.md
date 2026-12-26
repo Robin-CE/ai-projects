@@ -34,6 +34,10 @@ The Rankings page now provides Road, Trail and All terrain views. Trail mode use
 
 All published rankings and comparisons use RunRepeat only. Record each percentage beside the weight from the same source.
 
+### Shoe classes
+
+Six classes come from one rule in the private engine (`purpose_of`), applied to each shoe's own RunRepeat review: superfoam first, then plate on the road, or RunRepeat's terrain scores on the trail. The Method page states the rule and each shoe's details give its reason. `data.js` carries the result in `category`; the site only labels and filters it. Shoes that exist only in a Source 2 file are classed in the browser from that file's foam and plate.
+
 ### Source 2
 
 A visitor can open an RTINGS file under "Source 2 file". It is checked, kept in that browser's local storage and never uploaded. It adds an RTINGS view and a Combined view, credited to RTINGS.com. Combined covers road shoes measured by both labs and ranks them by their average position in each; scores from different tests are never averaged. No Source 2 data is part of this repository, and `tests/source2.py` uses made-up numbers.

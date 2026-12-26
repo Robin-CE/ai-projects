@@ -8,7 +8,7 @@ url=sys.argv[1].rstrip('/')+'/'
 def made_up(models):
     shoes=[dict(name=m['name'],brand=m['brand'],slug=m['slug'],weight=100+i*10,forefoot=90-i*(-1)**i,heel=60+i,heel_stack=40-i,forefoot_stack=30-i,
                 plate='Carbon Fiber',foam='PEBA',test_version='v0',updated='2026-01-01',note='Made-up <b>note</b>' if i==0 else None) for i,m in enumerate(models)]
-    shoes.append(dict(name='Zzz Test Shoe',brand='Zzz Brand',slug=None,weight=200,forefoot=80,heel=70,heel_stack=35,forefoot_stack=28,plate='None',foam=None))
+    shoes.append(dict(name='Zzz Test Shoe',brand='Zzz Brand',slug=None,weight=200,forefoot=80,heel=70,heel_stack=35,forefoot_stack=28,plate='Carbon Fiber',foam=None))
     return dict(format='shoe-lab-source-2',version=1,source='RTINGS',shoes=shoes)
 
 with sync_playwright() as pw:
@@ -45,7 +45,12 @@ with sync_playwright() as pw:
         page.locator('[data-source=source2]').click()
         expect(page.locator('.shoe')).to_have_count(1)
         page.locator('[data-category=supershoe]').click()
-        expect(page.locator('.empty').first).to_have_text('Zzz Test Shoe has no purpose label. Choose All purposes to see it.')
+        expect(page.locator('.empty').first).to_have_text('Zzz Test Shoe has no class. Choose All classes to see it.')
+        for foam,plate,forefoot,want in (('PEBA','Carbon Fiber',75,'supershoe'),('A-TPU','Plastic',75,'supertrainer'),('EVA','None',85,'eva_other_daily_trainers'),(None,'None',81,'supertrainer')):
+            load(dict(good,shoes=good['shoes'][:5]+[dict(good['shoes'][5],foam=foam,plate=plate,forefoot=forefoot)]))
+            page.locator(f'[data-category={want}]').click()
+            expect(page.locator('.shoe-name')).to_have_text(['Zzz Test Shoe'])
+        load(good)
         page.locator('[data-category=all]').click()
         page.locator('#search').fill('')
         page.locator('#sort-select').select_option('er')

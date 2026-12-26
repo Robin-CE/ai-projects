@@ -53,6 +53,11 @@ const defaults={...state};
 const sourceNames={runrepeat:'RunRepeat',source2:'RTINGS',combined:'Combined'};
 const activeSources=()=>state.source==='combined'?['runrepeat','source2']:[state.source];
 const hasSource2=x=>!!observations.get(x)?.source2;
+// The same classes the RunRepeat shoes get, from the foam and plate in the RTINGS file. RTINGS scores run about 11 points higher, so 81% stands in for 70%.
+function source2Class(r){
+ const foam=r.foam?/PEBA|A-TPU|TPEE/.test(r.foam):r.forefoot>=81,carbon=/carbon/i.test(r.plate||'');
+ return foam?carbon?'supershoe':'supertrainer':!r.foam&&carbon?null:'eva_other_daily_trainers';
+}
 let positions=new Map();
 function useSource2(records){
  for(const x of S)delete observations.get(x).source2;
@@ -60,7 +65,7 @@ function useSource2(records){
  for(const r of records){
    let x=known.get(r.slug);
    if(!x){
-     x={slug:'source2-'+r.name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),name:r.name,brand:r.brand,terrain:'road',category:null,source2_only:true,labs:{},issues:[],
+     x={slug:'source2-'+r.name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),name:r.name,brand:r.brand,terrain:'road',category:source2Class(r),category_evidence:{type:'RTINGS file',note:'From the foam, plate and forefoot energy return in the RTINGS file.'},source2_only:true,labs:{},issues:[],
        plate_as_recorded:r.plate,stack:{...r.stack,heel_source:'RTINGS',forefoot_source:'RTINGS'},
        foams:r.foam?[{component:'other',chemistry_family:r.foam,chemistry_status:'source_reported',source:'rtings'}]:[]};
      observations.set(x,{});plateIndex.set(x,classifyPlate(x));added.push(x);
@@ -80,6 +85,10 @@ function useSource2(records){
  $('source2-status').textContent=records.length?records.length+' shoes loaded, '+(records.length-added.length)+' also in RunRepeat. The file stays in this browser.':
    'Open an RTINGS file to compare it with RunRepeat. The file stays in this browser and is never uploaded.';
 }
+const classes={supershoe:['Supershoe','Supershoes'],supertrainer:['Supertrainer','Supertrainers'],eva_other_daily_trainers:['Other trainer','Other trainers'],
+ trail_super:['Trail super shoe','Trail super'],trail_running_shoes:['Other trail shoe','Trail other'],gravel_hybrid:['Gravel / hybrid shoe','Gravel / hybrid']};
+const categoryButtons=[...document.querySelectorAll('#categories [data-category]')];
+const categoryFits=()=>state.category==='all'||state.terrain==='all'||categoryButtons.some(b=>b.dataset.category===state.category&&b.dataset.for===state.terrain);
 const selectKeys={pairing:'pairing-select',evidence:'evidence',brand:'brand-select',plate:'plate-select',structure:'structure-select',sort:'sort-select',stackzone:'stack-zone'};
 const numberKeys={wmin:'weight-min',wmax:'weight-max',smin:'stack-min',smax:'stack-max',erMin:'er-min',erMax:'er-max'};
 function restoreFilters(){
@@ -91,7 +100,7 @@ function restoreFilters(){
    if([...document.querySelectorAll('[data-'+key+']')].some(b=>b.dataset[key]===v))state[key]=v;
  }
  if(state.source!=='runrepeat')state.terrain='road';
- if(state.terrain!=='road')state.category='all';
+ if(!categoryFits())state.category='all';
  for(const [key,id] of Object.entries(selectKeys)){
    const v=query.get(key);
    if(!$(id).disabled&&[...$(id).options].some(o=>o.value===v))state[key]=v;
@@ -309,7 +318,7 @@ function missingHint(){
  const other=found.find(x=>!inSource(x,state.source));
  if(other&&!found.some(x=>inSource(x,state.source)))return `${escape(other.name)} is only in ${other.source2_only?'RTINGS':'RunRepeat'}. Change Source above to see it.`;
  const unlabelled=found.find(x=>inSource(x,state.source)&&!x.category);
- return unlabelled&&state.category!=='all'?`${escape(unlabelled.name)} has no purpose label. Choose All purposes to see it.`:'';
+ return unlabelled&&state.category!=='all'?`${escape(unlabelled.name)} has no class. Choose All classes to see it.`:'';
 }
 function filtered(){
  return S.filter(x=>{
@@ -356,10 +365,9 @@ function metricHtml(x){
 function updateFilterSummary(){
  const lab=labName();
  const zone=state.zone==='forefoot'?'Forefoot':'Heel';
- const purpose={all:'All purposes',supershoe:'Supershoes',supertrainer:'Supertrainers'}[state.category]||state.category;
+ const purpose=classes[state.category]?.[1]||'All classes';
  const terrain={road:'Road',trail:'Trail',all:'All terrain'}[state.terrain]||state.terrain;
- const active=[terrain,lab,zone];
- if(state.terrain==='road')active.push(purpose);
+ const active=[terrain,lab,zone,purpose];
  if(state.evidence==='primary')active.push('Primary review ER only');
  if(state.pairing!=='all')active.push('ER/g: '+pairingText[state.pairing]);
  if(state.brand!=='all')active.push(state.brand);
@@ -385,12 +393,12 @@ function render(){
  $('combined-note').hidden=state.source!=='combined';
  document.querySelectorAll('[data-terrain]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.terrain===state.terrain)));
  document.querySelectorAll('[data-category]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===state.category)));
+ for(const b of categoryButtons)b.hidden=state.terrain!=='all'&&b.dataset.for!==state.terrain;
  document.querySelectorAll('[data-zone]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.zone===state.zone)));
  for(const o of $('sort-select').options){if(['lug','traction','shock'].includes(o.value))o.disabled=state.terrain==='road'}
  if(state.terrain==='road'&&['lug','traction','shock'].includes(state.sort))state.sort='ratio';
  $('sort-select').value=state.sort;
  $('weight-source-label').textContent=labName()+' · g';
- $('purpose-filter').hidden=state.terrain!=='road';
  $('selected-count').textContent=selected.length;
  $('rank-desc').textContent=({road:'Road',trail:'Trail',all:'All terrain'}[state.terrain])+' · '+labName()+' '+state.zone+(state.sort.startsWith('stack')?' · '+state.stackzone+' stack':'');
  const erError=readERFilter(), erZone=state.zone==='heel'?'Heel':'Forefoot';
@@ -429,9 +437,8 @@ function renderCompare(){
 function add(slug){let i=selected.indexOf(slug);if(i>=0)selected.splice(i,1);else if(selected.length<3)selected.push(slug);else {alert('Compare up to 3 shoes. Remove one first.');return}render()}
 function switchpage(p){state.page=p;document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.id===p+'-page'));document.querySelectorAll('[data-page]').forEach(el=>el.classList.toggle('active',el.dataset.page===p));document.querySelectorAll('[data-page]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.page===p)));saveFilters();if(p==='compare')renderCompare();window.scrollTo({top:0,behavior:'instant'})}
 function sourceHref(url,label){const safe=safeurl(url);return safe?`<a class="source-link" href="${escape(safe)}" target="_blank" rel="noopener noreferrer"><span>${escape(label)}</span><strong>Open original ↗</strong></a>`:''}
-// A purpose bucket is not a statement about the material.
 function purposeLabel(x){
- return x.category==='eva_other_daily_trainers'?'Other daily trainers':x.category_label||x.category||'Unclassified';
+ return classes[x.category]?.[0]||'Unclassified';
 }
 function foamSource(item){
  const link=item.source_url;
@@ -485,7 +492,7 @@ const pairing=['runrepeat'].map(k=>{
  if(!info)return '';
  return '<p class="provenance">'+'RunRepeat'+' · '+escape(evidenceLabel(info))+' · primary ER zones: '+escape(info.verified_zones?.join(', ')||'none')+' · '+escape(info.reason||'')+'</p>';
 }).join('');
-$('detail-content').innerHTML=`<div class="detail-section" style="border:0;padding-top:12px"><div class="data-grid">${x.source2_only?'':card(rr,'RUNREPEAT')}${hasSource2(x)?card(measurements(x,'source2'),'RTINGS'):''}</div><div class="smallmuted" style="margin-top:12px">Ratios use each source's own shoe weight.</div></div>${source2Section(x)}<div class="detail-section"><h3>Stack height*</h3><dl class="data-list"><div><dt>Heel stack</dt><dd>${fmt(x.stack?.heel,'mm',1)}</dd></div><div><dt>Forefoot stack</dt><dd>${fmt(x.stack?.forefoot,'mm',1)}</dd></div><div><dt>Drop</dt><dd>${fmt(x.stack?.drop,'mm',1)}</dd></div></dl><div class="smallmuted">${escape(stackNote)}</div>${archivedStack(x)}</div>${labFields(x)}${trailSection}<div class="detail-section"><h3>Foam identification</h3>${status}</div><div class="detail-section"><h3>Sources & provenance</h3>${sourceHref(rr.source_url||x.runrepeat_url,rr.evidence==='third_party_mirror'?'Related RunRepeat review (model scores from mirror)':'RunRepeat original review')}${quality}${pairing}${sourceNotes}</div><div class="detail-section"><h3>Quality flags</h3>${currentIssues(x).length?currentIssues(x).map(i=>`<div class="note warning"><strong>${escape(i.issue_code)}</strong> · ${escape(i.status)}<p>${escape(i.detail)}</p></div>`).join(''):'<div class="note">No shoe-specific audit flags recorded. This does not mean every source measurement has been independently reverified.</div>'}</div><div class="detail-section"><h3>Identity & classification</h3><dl class="data-list"><div><dt>${x.terrain==='trail'?'Terrain':'Purpose label'}</dt><dd>${escape(purposeLabel(x))}${x.terrain==='trail'?' (official)':' (provisional)'}</dd></div><div><dt>Classification evidence</dt><dd>${escape(x.category_evidence?.type||"not recorded")}</dd></div><div><dt>Rationale</dt><dd>${escape(x.category_evidence?.note||"not recorded")}</dd></div><div><dt>Classification source</dt><dd>${x.category_evidence?.source_url?sourceHref(x.category_evidence.source_url,"Open cited review or source"):"Not recorded"}</dd></div><div><dt>Plate</dt><dd>${escape(x.plate_as_recorded||'not recorded')}</dd></div><div><dt>Identity audit</dt><dd>${escape(x.identity?.identity_status||'unreported')}</dd></div><div><dt>Release date value</dt><dd>${escape(x.release_date_source_value||'not recorded')}</dd></div></dl></div>`;
+$('detail-content').innerHTML=`<div class="detail-section" style="border:0;padding-top:12px"><div class="data-grid">${x.source2_only?'':card(rr,'RUNREPEAT')}${hasSource2(x)?card(measurements(x,'source2'),'RTINGS'):''}</div><div class="smallmuted" style="margin-top:12px">Ratios use each source's own shoe weight.</div></div>${source2Section(x)}<div class="detail-section"><h3>Stack height*</h3><dl class="data-list"><div><dt>Heel stack</dt><dd>${fmt(x.stack?.heel,'mm',1)}</dd></div><div><dt>Forefoot stack</dt><dd>${fmt(x.stack?.forefoot,'mm',1)}</dd></div><div><dt>Drop</dt><dd>${fmt(x.stack?.drop,'mm',1)}</dd></div></dl><div class="smallmuted">${escape(stackNote)}</div>${archivedStack(x)}</div>${labFields(x)}${trailSection}<div class="detail-section"><h3>Foam identification</h3>${status}</div><div class="detail-section"><h3>Sources & provenance</h3>${sourceHref(rr.source_url||x.runrepeat_url,rr.evidence==='third_party_mirror'?'Related RunRepeat review (model scores from mirror)':'RunRepeat original review')}${quality}${pairing}${sourceNotes}</div><div class="detail-section"><h3>Quality flags</h3>${currentIssues(x).length?currentIssues(x).map(i=>`<div class="note warning"><strong>${escape(i.issue_code)}</strong> · ${escape(i.status)}<p>${escape(i.detail)}</p></div>`).join(''):'<div class="note">No shoe-specific audit flags recorded. This does not mean every source measurement has been independently reverified.</div>'}</div><div class="detail-section"><h3>Identity & classification</h3><dl class="data-list"><div><dt>Class</dt><dd>${escape(purposeLabel(x))}</dd></div><div><dt>Classification evidence</dt><dd>${escape(x.category_evidence?.type||"not recorded")}</dd></div><div><dt>Rationale</dt><dd>${escape(x.category_evidence?.note||"not recorded")}</dd></div><div><dt>Classification source</dt><dd>${x.category_evidence?.source_url?sourceHref(x.category_evidence.source_url,"Open cited review or source"):"Not recorded"}</dd></div><div><dt>Plate</dt><dd>${escape(x.plate_as_recorded||'not recorded')}</dd></div><div><dt>Identity audit</dt><dd>${escape(x.identity?.identity_status||'unreported')}</dd></div><div><dt>Release date value</dt><dd>${escape(x.release_date_source_value||'not recorded')}</dd></div></dl></div>`;
 opener=trigger||document.activeElement;
 for(const el of document.querySelectorAll('body > .hero, body > .scope-note, body > nav, body > main, body > .footer'))el.inert=true;
 $('dialog').scrollTop=0;

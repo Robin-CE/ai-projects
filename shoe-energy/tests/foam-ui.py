@@ -12,23 +12,31 @@ with sync_playwright() as pw:
         page.on('pageerror',lambda e: errors.append(str(e)))
         page.goto(url)
         count=page.locator('#result-count').inner_text()
-        page.goto(url+'?eligibility=screened_non_eva&category=eva_other_daily_trainers')
+        page.goto(url+'?eligibility=screened_non_eva&category=trail_super')
         expect(page.locator('#result-count')).to_have_text(count) # Retired filters in old links are ignored.
-        assert page.locator('[data-category]').evaluate_all('bb=>bb.map(b=>b.dataset.category)')==['all','supershoe','supertrainer']
+        assert page.locator('[data-category]').evaluate_all('bb=>bb.map(b=>b.dataset.category)')==['all','supershoe','supertrainer','eva_other_daily_trainers','trail_super','trail_running_shoes','gravel_hybrid']
         assert 'eligib' not in page.evaluate('document.body.textContent').lower()
-        for purpose in ('supershoe','supertrainer'):
-            page.locator(f'[data-category={purpose}]').click()
-            want=page.evaluate("p=>window.SHOE_DATA.shoes.filter(s=>s.category===p&&s.terrain==='road').length",purpose)
-            assert want and f'{want} found' in page.locator('#result-count').inner_text(),(purpose,want)
+        for terrain,classes in (('trail',('trail_super','trail_running_shoes','gravel_hybrid')),('road',('supershoe','supertrainer','eva_other_daily_trainers'))):
+            page.locator(f'[data-terrain={terrain}]').click()
+            assert page.locator('#categories [data-category]:visible').evaluate_all('bb=>bb.map(b=>b.dataset.category)')==list(classes)
+            for name in classes:
+                page.locator(f'[data-category={name}]').click()
+                want=page.evaluate("([c,t])=>window.SHOE_DATA.shoes.filter(s=>s.category===c&&s.terrain===t).length",[name,terrain])
+                assert f' {want} found' in page.locator('#result-count').inner_text(),(name,want)
+        page.locator('[data-terrain=all]').click()
+        expect(page.locator('#categories [data-category]:visible')).to_have_count(6)
+        page.locator('[data-terrain=road]').click()
+        page.locator('[data-category=supershoe]').click()
         page.locator('#search').fill('Vomero Plus')
         expect(page.locator('.shoe')).to_have_count(0)
         page.locator('[data-category=all]').click()
         expect(page.locator('.shoe')).to_have_count(1)
-        expect(page.locator('.shoe')).to_contain_text('Other daily trainers')
+        label=page.evaluate("({supertrainer:'Supertrainer',eva_other_daily_trainers:'Other trainer'})[window.SHOE_DATA.shoes.find(s=>s.slug==='nike-vomero-plus').category]")
+        expect(page.locator('.shoe')).to_contain_text(label)
         page.reload()
         expect(page.locator('[data-open=nike-vomero-plus]')).to_be_visible()
         page.locator('[data-open=nike-vomero-plus]').click()
-        expect(page.locator('#detail-eyebrow')).to_contain_text('Other daily trainers')
+        expect(page.locator('#detail-eyebrow')).to_contain_text(label)
         text=page.locator('#detail-content').inner_text()
         assert 'eligibility:' not in text.lower() and 'eligibility status' not in text.lower()
         assert 'EVA/other' not in text and 'ZoomX' in text and 'Reviewer-reported broad TPE; exact polymer unknown' in text
@@ -57,6 +65,6 @@ with sync_playwright() as pw:
         page.locator('#rank').click()
         expect(row).to_have_count(0)
         assert not errors,errors
-        print(f'PASS {w}x{h}: purpose filter, retired links, ZoomX and TPE distinction, primary source links and dialog fit, separate stack, source-only foam/no ER')
+        print(f'PASS {w}x{h}: class filters by terrain, retired links, ZoomX and TPE distinction, primary source links and dialog fit, separate stack, source-only foam/no ER')
         page.close()
     browser.close()
