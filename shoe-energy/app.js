@@ -300,9 +300,20 @@ function labFields(x){
 }
 
 
+// Says why a searched shoe is missing when it is only in the other source or has no purpose label.
+const inSource=(x,s)=>s==='runrepeat'?!x.source2_only:s==='source2'?hasSource2(x):!x.source2_only&&hasSource2(x);
+function missingHint(){
+ const q=state.q.trim().toLowerCase();
+ if(!q||$('source-switch').hidden)return '';
+ const found=S.filter(x=>x.terrain==='road'&&(x.name+' '+x.brand).toLowerCase().includes(q));
+ const other=found.find(x=>!inSource(x,state.source));
+ if(other&&!found.some(x=>inSource(x,state.source)))return `${escape(other.name)} is only in ${other.source2_only?'RTINGS':'RunRepeat'}. Change Source above to see it.`;
+ const unlabelled=found.find(x=>inSource(x,state.source)&&!x.category);
+ return unlabelled&&state.category!=='all'?`${escape(unlabelled.name)} has no purpose label. Choose All purposes to see it.`:'';
+}
 function filtered(){
  return S.filter(x=>{
-   if(state.source==='runrepeat'?x.source2_only:state.source==='combined'?x.source2_only||!hasSource2(x):!hasSource2(x))return false;
+   if(!inSource(x,state.source))return false;
    if(state.terrain!=='all'&&(x.terrain||'road')!==state.terrain)return false;
    if(state.category!=='all'&&x.category!==state.category)return false;
    if(state.brand!=='all'&&x.brand!==state.brand)return false;
@@ -402,7 +413,7 @@ function render(){
   const detail=activeSources().map(s=>{const l=measurements(x,s);return (second?sourceNames[s]+' ':'')+`${l[state.zone]==null?'ER missing':f(l[state.zone],1)+'% ER'} · ${l.weight==null?'weight missing':f(l.weight,1)+' g'}`}).join(' · ');
   const heelStack=stackOf(x,activeSources()[0])?.heel;
    return `<article class="shoe"><div class="shoe-top"><div class="rank">${has?String(i+1).padStart(2,'0'):'—'}</div><div style="flex:1;min-width:0"><div class="shoe-name">${escape(x.name)}</div><div class="subtitle">${escape(x.brand)} · ${escape(purposeLabel(x))} · ${detail} · ${heelStack==null?'stack missing':f(heelStack,1)+' mm heel stack*'}</div></div><div class="shoe-val">${metricHtml(x)}</div></div>${shoeBadges(x)}${labContext(x)}<div class="mini-bar"><span style="width:${has&&v!=null&&state.sort!=='name'?Math.min(100,Math.max(0,Math.round((state.source==='combined'?max-v+1:state.sort==='weight'||state.sort==='stack-low'?max-v+10:v)/max*100))):0}%"></span></div><div class="shoe-actions"><button data-open="${escape(x.slug)}" aria-label="View lab data for ${escape(x.name)}">View lab data</button><button class="primary ${isSelected?'selected':''}" data-add="${escape(x.slug)}" aria-label="${isSelected?'Remove':'Add'} ${escape(x.name)} ${isSelected?'from':'to'} compare">${isSelected?'✓ Selected':'+ Compare'}</button></div></article>`;
- }).join(''):`<div class="empty">${erError||(state.pairing==='same_specimen'?'No shoe here has a documented same-specimen match for the selected zone and filters. A review alone is not proof.':'No shoes match these filters.')}</div>`;
+ }).join(''):`<div class="empty">${erError||missingHint()||(state.pairing==='same_specimen'?'No shoe here has a documented same-specimen match for the selected zone and filters. A review alone is not proof.':'No shoes match these filters.')}</div>`;
  renderCompare();
 }
 function renderCompare(){
@@ -512,6 +523,7 @@ $('source2-file').addEventListener('change',async e=>{
    if(file.size>1e6)throw new Error('The file is too large.');
    const text=await file.text();
    loadSource2(text);
+   state.source='source2';
    if(!source2.save(text))$('source2-status').textContent+=' This browser cannot remember it, so load it again next time.';
    render();
  }catch(error){$('source2-error').textContent=error.message+' Nothing was changed.';$('source2-error').hidden=false;}

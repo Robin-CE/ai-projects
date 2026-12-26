@@ -37,7 +37,17 @@ with sync_playwright() as pw:
         expect(page.locator('#source2-status')).to_contain_text('6 shoes loaded, 5 also in RunRepeat')
         expect(page.locator('#source2-error')).to_be_hidden()
         expect(page.locator('#source2-credit a')).to_have_text('RTINGS.com')
+        expect(page.locator('[data-source=source2]')).to_have_attribute('aria-pressed','true') # Loading opens the RTINGS view.
+        page.locator('[data-source=runrepeat]').click()
         assert names()==before and page.locator('#result-count').inner_text()==count # RunRepeat stays exactly as it was.
+        page.locator('#search').fill('zzz test')
+        expect(page.locator('.empty').first).to_have_text('Zzz Test Shoe is only in RTINGS. Change Source above to see it.')
+        page.locator('[data-source=source2]').click()
+        expect(page.locator('.shoe')).to_have_count(1)
+        page.locator('[data-category=supershoe]').click()
+        expect(page.locator('.empty').first).to_have_text('Zzz Test Shoe has no purpose label. Choose All purposes to see it.')
+        page.locator('[data-category=all]').click()
+        page.locator('#search').fill('')
         page.locator('#sort-select').select_option('er')
         page.locator('[data-source=source2]').click()
         ranked=sorted(good['shoes'],key=lambda s:(-s['forefoot'],s['name'].lower()))
