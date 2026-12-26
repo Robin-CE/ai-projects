@@ -4,8 +4,8 @@
 <section class="surface" aria-label="Catalogue filters"><div class="controls">
 <label class="search">Find a beer<input id="search" type="search" placeholder="e.g. Hazy Jane" autocomplete="off"></label>
 <label>Style<select id="style"><option value="">All styles</option></select></label>
-<label>Sort by<select id="sort"><option value="score">Highest exact rating</option><option value="votes">Most ratings</option><option value="price">Lowest price</option><option value="abv">Lowest ABV</option><option value="name">Name A–Z</option></select></label>
-<label>Rating type<select id="status"><option value="">All listings</option><option value="Exact">Exact ratings only</option><option value="Pooled">Pooled ratings</option><option value="Reference">Reference ratings</option><option value="Unverified">Unverified</option></select></label>
-</div><p class="count" id="count" aria-live="polite">Loading catalogue…</p></section>
+<label>Sort by<select id="sort"><option value="colour">My colours</option><option value="price">Lowest price</option><option value="abv">Lowest ABV</option><option value="name">Name A–Z</option></select></label>
+<label>Colour<select id="colour"><option value="">All colours</option></select></label>
+</div><div class="foot"><p class="count" id="count" aria-live="polite">Loading catalogue…</p><button id="clear" type="button" hidden>Clear filters</button></div><p class="hint" id="hint">Give each beer a colour to build your ranking. Colours are saved only in this browser.</p></section>
 <ol class="item-list" id="list"></ol><p id="empty" hidden>No matches. Try a shorter search or clear a filter.</p><noscript>Enable JavaScript to sort the list.</noscript>
 </main><script type="module" src="./app.js"></script></body></html>

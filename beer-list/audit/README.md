@@ -2,7 +2,7 @@
 
 Both checks are read-only and use no network.
 
-- `python3 beer-list/audit/audit.py` checks `catalogue.json`: structure, status and rating consistency, ranges, ABV against listing name, EAN check digits, possible duplicates and missing values. Row IDs are 0-based array positions.
-- `node beer-list/audit/ui-check.cjs` checks the page at four sizes, light and dark: layout, search, sorting, filters, keyboard and failed loads. It needs Playwright and Chromium. `KNOWN` lines are weaknesses that are recorded but not yet fixed.
+- `python3 beer-list/audit/audit.py` checks `catalogue.json`: fields, unique IDs and names, ranges, ABV against listing name, EAN check digits and missing values.
+- `node beer-list/audit/ui-check.cjs` checks the page at four sizes, light and dark: layout, search, sorting, colours, saved filters, keyboard and failed loads. It needs Playwright and Chromium.
 
-`audit.py` can also take a private evidence file as its first argument. Evidence is kept outside this public repository.
+Listing IDs are permanent, because visitors' saved colours refer to them. Never reuse or renumber one; give a new listing the next free number.
