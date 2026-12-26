@@ -2,7 +2,7 @@
 python3 beer-list/audit/audit.py"""
 import json, re, sys, pathlib, collections as C
 R = json.loads((pathlib.Path(__file__).parent.parent / 'catalogue.json').read_text())
-FIELDS = {'id', 'name', 'group', 'abv', 'price', 'priceSource', 'k', 'rank', 'hue'}
+FIELDS = {'id', 'name', 'group', 'abv', 'price', 'priceSource', 'k', 'rank', 'hue', 'approx'}
 bad = 0
 def rule(level, what, rows):
     global bad; bad += level == 'error' and len(rows)
@@ -24,6 +24,8 @@ rule('error', 'Only one of rank and colour set', ids(lambda r: (r['rank'] is Non
 rule('error', 'Rank is not 1 + number of better listings', ids(lambda r: r['rank'] is not None and sum(k < r['rank'] for k, _ in ranked) != r['rank'] - 1))
 rule('error', 'Colour outside red 0 to green 120', ids(lambda r: r['hue'] is not None and not 0 <= r['hue'] <= 120))
 rule('error', 'Better rank has a redder colour', [b for a, b in zip(ranked, ranked[1:]) if b[1] > a[1]])
+rule('error', 'Approximate without a rank', ids(lambda r: r['approx'] and r['rank'] is None))
+rule('info', 'Approximate rank', ids(lambda r: r['approx']))
 rule('info', 'Not ranked', ids(lambda r: r['rank'] is None))
 rule('info', 'No price', ids(lambda r: r['price'] is None))
 rule('info', 'No K-Ruoka link', ids(lambda r: not r['k']))

@@ -35,7 +35,7 @@ const server = http.createServer((q, r) => {
   const ranks = (await names()).map(x => byName.get(x).rank), known = ranks.filter(x => x !== null);
   check(ranks.slice(0, known.length).every((x, i) => x !== null && (!i || ranks[i - 1] <= x)), 'best rated first, unranked last', ranks.slice(0, 5));
   const shown = await p.locator('.beer').evaluateAll(a => a.map(e => [e.querySelector('.name').textContent, e.querySelector('.rank').textContent, getComputedStyle(e).borderLeftColor]));
-  check(shown.every(([x, r]) => r === (byName.get(x).rank === null ? 'Not ranked' : '#' + byName.get(x).rank)), 'rank labels match the data');
+  check(shown.every(([x, r]) => r === (byName.get(x).rank === null ? 'Not ranked' : (byName.get(x).approx ? '≈ ' : '') + '#' + byName.get(x).rank)), 'rank labels match the data');
   check(new Set(shown.map(x => x[2])).size === new Set(rows.map(r => r.hue)).size, 'one colour per level, grey when unranked');
   check((await p.locator('.meta').allTextContents()).filter(x => x.includes('store not confirmed')).length === rows.filter(r => /store not shown/.test(r.priceSource)).length, 'unconfirmed prices are marked');
   check(!/\d\.\d\d(?!\d)/.test((await p.locator('#list').innerText()).replace(/€[\d.]+/g, '')), 'no score shown');
