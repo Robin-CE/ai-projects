@@ -25,6 +25,7 @@ with sync_playwright() as pw:
         page.goto(url+'?source=combined') # A shared link must work for someone without the file.
         before,count=names(),page.locator('#result-count').inner_text()
         expect(page.locator('#source-switch')).to_be_hidden()
+        expect(page.locator('#source2-remove')).to_be_hidden()
         models=page.evaluate('''()=>window.SHOE_DATA.shoes.filter(s=>s.terrain==='road'&&s.labs.runrepeat?.forefoot_ratio&&s.labs.runrepeat.forefoot&&!window.SHOE_DATA.catalogue_dispositions[s.labs.runrepeat.source_url]).slice(0,5)
           .map(s=>({name:s.name,brand:s.brand,slug:s.slug,er:s.labs.runrepeat.forefoot}))''')
         good=made_up(models)
