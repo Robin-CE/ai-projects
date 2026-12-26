@@ -142,6 +142,7 @@
 .lab-fields h4{margin:0 0 4px}
 .lab-fields p{margin:4px 0;font-size:13px}
 .lab-part{margin-top:12px;border-top:1px solid #e8eeed;padding-top:12px}
+.switcher button:disabled{opacity:.45;cursor:not-allowed}#source2-file{width:100%;min-height:44px;font-size:12px}#source2-error{color:#9b2c1f}
 </style>
 </head>
 <body>
@@ -152,6 +153,13 @@
 <main class="shell">
 <div class="page active" id="ranking-page"><div class="desktop-grid"><aside class="controls" aria-label="Ranking and shoe filters" data-ui-version="3.13">
   <section class="control-section ranking-controls" aria-label="Ranking controls">
+    <div id="source-switch" hidden><div class="section-label">SOURCE</div>
+    <div class="switcher terrain-switcher" role="group" aria-label="Source">
+      <button type="button" data-source="runrepeat" aria-pressed="true">RunRepeat</button>
+      <button type="button" data-source="source2" aria-pressed="false">RTINGS</button>
+      <button type="button" data-source="combined" aria-pressed="false">Combined</button>
+    </div>
+    <p id="combined-note" class="fineprint" hidden>Combined shows road shoes measured by both labs, ranked by their average position. The scores are not averaged, because the labs use different tests.</p></div>
     <div class="section-label">TERRAIN</div>
     <div class="switcher terrain-switcher" id="terrain-switch" role="group" aria-label="Terrain">
       <button type="button" data-terrain="road" aria-pressed="true">Road</button>
@@ -199,6 +207,14 @@
     </div>
     <p class="purpose-help">Purpose is independent of foam or stack. All other road shoes appear under All purposes.</p>
     </div>
+  </section>
+  <section class="control-section" aria-label="Source 2">
+    <label class="input-title" for="source2-file">Source 2 file</label>
+    <p id="source2-status" class="fineprint" role="status"></p>
+    <input type="file" id="source2-file" accept=".json,application/json">
+    <p id="source2-error" class="fineprint" role="alert" hidden></p>
+    <p id="source2-credit" class="fineprint" hidden>Source 2 data: <a href="https://www.rtings.com/" target="_blank" rel="noopener noreferrer">RTINGS.com</a></p>
+    <button class="text-reset" type="button" id="source2-remove" hidden>Remove Source 2</button>
   </section>
   <details class="more-filters" id="more-filters">
     <summary><span class="summary-left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg><strong>More filters</strong><span class="active-badge" id="advanced-filter-count" hidden>0 active</span></span><svg aria-hidden="true" class="chevron" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -266,5 +282,5 @@
 </main><div class="footer">Independent analysis interface · source attribution inside each shoe · no commercial affiliations</div>
 <div class="dialog-backdrop" id="dialog-overlay" role="presentation"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="detail-title" id="dialog"><div class="drag"></div><div class="dialoghead"><div><div class="section-label" id="detail-eyebrow">Shoe details</div><h2 id="detail-title">—</h2></div><button class="close" id="close-dialog" aria-label="Close shoe details">✕</button></div><div id="detail-content"></div></section></div>
 <script src="data.js?v=runrepeat-1"></script>
-<script src="catalogue.js?v=runrepeat-1"></script><script src="view-tools.js?v=2"></script>
-<script src="app.js?v=runrepeat-2"></script></body></html>
+<script src="catalogue.js?v=runrepeat-1"></script><script src="view-tools.js?v=source-2"></script>
+<script src="app.js?v=source-2"></script></body></html>
