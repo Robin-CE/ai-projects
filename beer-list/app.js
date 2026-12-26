@@ -31,7 +31,7 @@ if(typeof document!=='undefined'){
    for(const r of output){
     const item=el('li',null,'beer'), row=el('div',null,'row'), rank=el('div',r.rank==null?'Not ranked':'#'+r.rank,'rank');
     if(r.hue!=null)item.style.setProperty('--rate',`hsl(${r.hue} 75% 48%)`);
-    row.append(el('h2',r.name,'name'),rank,el('div',[r.group,r.abv.toFixed(1)+'% ABV',r.price==null?null:euro.format(r.price)].filter(Boolean).join(' · '),'meta'));
+    row.append(el('h2',r.name,'name'),rank,el('div',[r.group,r.abv.toFixed(1)+'% ABV',r.price==null?null:euro.format(r.price)+(/store not shown/.test(r.priceSource)?' (store not confirmed)':'')].filter(Boolean).join(' · '),'meta'));
     const d=el('details'), s=el('summary','Details');s.setAttribute('aria-label','Details for '+r.name);d.dataset.id=r.id;d.open=open.has(r.id);
     d.append(s,el('p',r.priceSource,'source'));
     if(r.k){const a=el('a','K-Ruoka product page');a.href=r.k;d.append(a);}
