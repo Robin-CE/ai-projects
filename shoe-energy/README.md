@@ -32,7 +32,13 @@ Missing values remain unavailable rather than zero. Branded foam names are not p
 
 The Rankings page now provides Road, Trail and All terrain views. Trail mode uses RunRepeat and includes ER/g, energy return, weight, stack, lug depth, forefoot traction and heel shock-absorption rankings. Shoe details expose the original review, method version, audit state, stack, foam evidence and trail-specific measurements.
 
-All rankings and comparisons use RunRepeat only. Record each percentage beside the weight from the same source.
+All published rankings and comparisons use RunRepeat only. Record each percentage beside the weight from the same source.
+
+### Source 2
+
+A visitor can open an RTINGS file under "Source 2 file". It is checked, kept in that browser's local storage and never uploaded. It adds an RTINGS view and a Combined view, credited to RTINGS.com. Combined covers road shoes measured by both labs and ranks them by their average position in each; scores from different tests are never averaged. No Source 2 data is part of this repository, and `tests/source2.py` uses made-up numbers.
+
+The file is JSON: `format` "shoe-lab-source-2", `version` 1, `source` "RTINGS" and `shoes`. Each shoe has `name` and `brand`, optionally the site's `slug` when it is the same model, and `weight` (g), `forefoot` and `heel` energy return (%), `heel_stack` and `forefoot_stack` (mm), `plate`, `foam`, `test_version`, `updated` and `note`.
 
 ### Version and update discipline
 
