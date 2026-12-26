@@ -47,8 +47,8 @@ with sync_playwright() as pw:
         expect(page.locator('.shoe')).to_have_count(1)
         page.locator('[data-category=supershoe]').click()
         expect(page.locator('.empty').first).to_have_text('Zzz Test Shoe has no class. Choose All classes to see it.')
-        for foam,plate,forefoot,want in (('PEBA','Carbon Fiber',75,'supershoe'),('A-TPU','Plastic',75,'supertrainer'),('EVA','None',85,'eva_other_daily_trainers'),(None,'None',81,'supertrainer')):
-            load(dict(good,shoes=good['shoes'][:5]+[dict(good['shoes'][5],foam=foam,plate=plate,forefoot=forefoot)]))
+        for want in ('supershoe','supertrainer','eva_other_daily_trainers'):
+            load(dict(good,shoes=good['shoes'][:5]+[{**good['shoes'][5],'class':want}]))
             page.locator(f'[data-category={want}]').click()
             expect(page.locator('.shoe-name')).to_have_text(['Zzz Test Shoe'])
         load(good)

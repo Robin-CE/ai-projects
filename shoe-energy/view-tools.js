@@ -80,7 +80,7 @@
      const ratio = er => er == null || weight == null ? null : er / weight;
      return {name, brand:x.brand.trim(), slug, weight, forefoot, heel, forefoot_ratio:ratio(forefoot), heel_ratio:ratio(heel),
        stack:{heel:number(x.heel_stack, 0, 100, name), forefoot:number(x.forefoot_stack, 0, 100, name)},
-       plate:string(x.plate, name), foam:string(x.foam, name), test_version:string(x.test_version, name), updated:string(x.updated, name), note:string(x.note, name)};
+       class:['supershoe', 'supertrainer', 'eva_other_daily_trainers'].includes(x.class) ? x.class : null, plate:string(x.plate, name), foam:string(x.foam, name), test_version:string(x.test_version, name), updated:string(x.updated, name), note:string(x.note, name)};
    });
  }
  const storage = action => {try {return action(window.localStorage)} catch {return null}};

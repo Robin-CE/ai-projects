@@ -36,7 +36,7 @@ All published rankings and comparisons use RunRepeat only. Record each percentag
 
 ### Shoe classes
 
-Six classes come from one rule in the private engine (`purpose_of`), applied to each shoe's own RunRepeat review: superfoam first, then plate on the road, or RunRepeat's terrain scores on the trail. The Method page states the rule and each shoe's details give its reason. `data.js` carries the result in `category`; the site only labels and filters it. Shoes that exist only in a Source 2 file are classed in the browser from that file's foam and plate.
+Each shoe has one of six classes, decided in the private engine: RunRepeat's "Super shoe" or "Super trainer" tag first, then a quote from its review, then our own judgement, marked as such. The Method page defines the classes and each shoe's details give its reason. `data.js` carries the result in `category`; the site only labels and filters it. A shoe that exists only in a Source 2 file takes the optional `class` from that file.
 
 ### Source 2
 

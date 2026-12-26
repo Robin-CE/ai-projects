@@ -53,11 +53,6 @@ const defaults={...state};
 const sourceNames={runrepeat:'RunRepeat',source2:'RTINGS',combined:'Combined'};
 const activeSources=()=>state.source==='combined'?['runrepeat','source2']:[state.source];
 const hasSource2=x=>!!observations.get(x)?.source2;
-// The same classes the RunRepeat shoes get, from the foam and plate in the RTINGS file. RTINGS scores run about 11 points higher, so 81% stands in for 70%.
-function source2Class(r){
- const foam=r.foam?/PEBA|A-TPU|TPEE/.test(r.foam):r.forefoot>=81,carbon=/carbon/i.test(r.plate||'');
- return foam?carbon?'supershoe':'supertrainer':!r.foam&&carbon?null:'eva_other_daily_trainers';
-}
 let positions=new Map();
 function useSource2(records){
  for(const x of S)delete observations.get(x).source2;
@@ -65,7 +60,7 @@ function useSource2(records){
  for(const r of records){
    let x=known.get(r.slug);
    if(!x){
-     x={slug:'source2-'+r.name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),name:r.name,brand:r.brand,terrain:'road',category:source2Class(r),category_evidence:{type:'RTINGS file',note:'From the foam, plate and forefoot energy return in the RTINGS file.'},source2_only:true,labs:{},issues:[],
+     x={slug:'source2-'+r.name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),name:r.name,brand:r.brand,terrain:'road',category:r.class,category_evidence:{type:'Source 2 file',note:r.class?'Our judgement, set in the Source 2 file.':'The Source 2 file gives no class.'},source2_only:true,labs:{},issues:[],
        plate_as_recorded:r.plate,stack:{...r.stack,heel_source:'RTINGS',forefoot_source:'RTINGS'},
        foams:r.foam?[{component:'other',chemistry_family:r.foam,chemistry_status:'source_reported',source:'rtings'}]:[]};
      observations.set(x,{});plateIndex.set(x,classifyPlate(x));added.push(x);
